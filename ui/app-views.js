@@ -286,6 +286,7 @@ function renderDetail() {
             h('button', { class: 'btn ghost', 'data-snd': 'none', onClick: () => openGameModal(g) }, icon('edit'), 'Modifier'),
             h('button', { class: 'btn ghost', 'data-snd': 'none', onClick: () => openCatPickModal(g) }, icon('tag'), 'Catégorie'),
             h('button', { class: 'btn ghost', 'data-snd': 'none', onClick: async () => { Sound.play(g.finished ? 'unfav' : 'success'); await api.updateGame(g.id, { finished: !g.finished }); await load(); } }, icon('check'), g.finished ? 'Pas terminé' : 'Terminé'),
+            h('button', { class: 'btn ghost', 'data-snd': 'none', onClick: () => openGameCfg(g) }, icon('cpu'), 'Réglages du jeu'),
             h('button', { class: 'btn ghost', 'data-snd': 'none', onClick: () => api.reveal(g.id) }, icon('folder'), 'Dossier')))),
       stats,
       h('div', { class: 'd-block' },

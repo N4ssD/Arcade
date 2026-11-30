@@ -21,8 +21,17 @@ pub(crate) async fn launch_cmd(state: &tauri::State<'_, App>, app: &tauri::AppHa
             runs.remove(&id);
         }
     }
+    let boost = db.games[idx].get("boost").and_then(|x| x.as_bool()).unwrap_or(false);
+    if boost {
+        boost_apply(&state.dir, &id, &db.games[idx]);
+    }
     match launch_target(&db.games[idx]) {
         Ok(l) => {
+            if boost {
+                if let Some(c) = l.child.as_ref() {
+                    boost_priority(c.id());
+                }
+            }
             let now = now_ms();
             let g = &mut db.games[idx];
             let n = g.get("launches").and_then(|x| x.as_i64()).unwrap_or(0) + 1;
@@ -56,7 +65,12 @@ pub(crate) async fn launch_cmd(state: &tauri::State<'_, App>, app: &tauri::AppHa
             }
             Ok(json!({ "ok": true }))
         }
-        Err(e) => Ok(json!({ "ok": false, "error": e })),
+        Err(e) => {
+            if boost {
+                boost_restore(&state.dir, &id);
+            }
+            Ok(json!({ "ok": false, "error": e }))
+        }
     }
 }
 
@@ -171,6 +185,14 @@ pub(crate) fn tick(app: &tauri::AppHandle, sys: &mut sysinfo::System) {
     for id in &ended {
         runs.remove(id);
         changed = true;
+    }
+    if !ended.is_empty() {
+        let (d, ids) = (st.dir.clone(), ended.clone());
+        std::thread::spawn(move || {
+            for id in ids {
+                boost_restore(&d, &id);
+            }
+        });
     }
     // Le dernier jeu suivi vient de se fermer : Arcade se rouvre (il s'était réduit au lancement)
     let reopen = !ended.is_empty() && runs.is_empty() && db.settings.get("minimizeOnLaunch").and_then(|x| x.as_bool()).unwrap_or(true);

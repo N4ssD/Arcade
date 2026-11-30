@@ -14,7 +14,7 @@ use tauri::{Emitter, Manager};
 #[cfg(windows)]
 use std::os::windows::process::CommandExt;
 
-pub(crate) const VERSION: &str = "2.12.5";
+pub(crate) const VERSION: &str = "2.13.0";
 pub(crate) const PALETTE: [&str; 8] = ["#9c7cf0", "#5ec2ff", "#58d68d", "#ffd166", "#ff8f5e", "#ff6b9a", "#3fd0c9", "#e0a3ff"];
 pub(crate) const SCHEMES: [&str; 11] = [
     "steam", "com.epicgames.launcher", "goggalaxy", "uplay", "origin2", "origin", "battlenet", "xbox",
@@ -55,6 +55,7 @@ pub(crate) static LAST_SAVE: std::sync::atomic::AtomicI64 = std::sync::atomic::A
 
 #[cfg(windows)]
 mod inst;
+mod boost;
 mod covers;
 mod dialogs;
 mod dragdrop;
@@ -69,6 +70,7 @@ mod tray;
 mod update;
 mod util;
 
+pub(crate) use boost::*;
 pub(crate) use covers::*;
 pub(crate) use dialogs::*;
 pub(crate) use dragdrop::*;
@@ -183,6 +185,20 @@ async fn api_inner(name: String, body: Value, state: tauri::State<'_, App>, app:
         let running = state.running.lock().map(|r| !r.is_empty()).unwrap_or(false);
         return tauri::async_runtime::spawn_blocking(move || Ok(perf_snapshot(running))).await.map_err(|e| e.to_string())?;
     }
+    if name == "pcInfo" {
+        return tauri::async_runtime::spawn_blocking(|| Ok(pc_info())).await.map_err(|e| e.to_string())?;
+    }
+    if name == "gameCfg" {
+        let id = gs(&body, "id");
+        let (gname, running) = {
+            let db = state.db.lock().map_err(|_| "verrou".to_string())?;
+            let n = find_game(&db, &id).map(|i| gs(&Value::Object(db.games[i].clone()), "name")).unwrap_or_default();
+            let r = state.running.lock().map(|r| r.contains_key(&id)).unwrap_or(false);
+            (n, r)
+        };
+        let (action, preset) = (gs(&body, "action"), gs(&body, "preset"));
+        return tauri::async_runtime::spawn_blocking(move || Ok(game_cfg(&gname, running, &action, &preset))).await.map_err(|e| e.to_string())?;
+    }
     if name == "checkUpdate" {
         return check_update_cmd().await;
     }
@@ -296,6 +312,8 @@ fn main() {
         std::panic::set_hook(Box::new(move |info| log(&d, &format!("ERREUR (panic) : {}", info))));
     }
     if !installer {
+        let d = dir.clone();
+        std::thread::spawn(move || boost_restore_leftover(&d));
         log(&dir, &format!("Démarrage d'Arcade {} ({} jeux)", VERSION, db.games.len()));
     }
     let background = std::env::args().any(|a| a == "--background");

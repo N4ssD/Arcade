@@ -232,6 +232,7 @@ function renderSettings() {
       switchRow('Couvertures automatiques', 'À l\'ajout d\'un jeu, télécharge une couverture HD depuis Steam. Seul le nom du jeu est envoyé.', 'autoCovers'),
       h('div', { class: 'setting' }, h('div', { class: 'setting-text' }, h('b', { text: 'Couvertures manquantes' }), h('small', { text: 'Relance la recherche pour les jeux sans image.' })), missing)
     ),
+    pcPanel(),
     perfPanel(),
     h('div', { class: 'set-group' },
       h('h2', { text: 'Entretien' }),

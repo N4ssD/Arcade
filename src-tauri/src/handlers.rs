@@ -56,6 +56,7 @@ pub(crate) fn handle(dir: &Path, db: &mut Db, name: &str, body: &Value) -> Resul
                     g.insert("lastPlayed".into(), Value::Null);
                     g.insert("launches".into(), json!(0));
                     g.insert("runAs".into(), json!(false));
+                    g.insert("boost".into(), json!(false));
                     g.insert("finished".into(), json!(false));
                     g.insert("addedAt".into(), json!(now_ms()));
                     db.games.push(g);
@@ -85,7 +86,7 @@ pub(crate) fn handle(dir: &Path, db: &mut Db, name: &str, body: &Value) -> Resul
             if p.get("args").is_some() {
                 g.insert("args".into(), json!(limit(&gs(&p, "args"), 500)));
             }
-            for k in ["favorite", "runAs", "finished"] {
+            for k in ["favorite", "runAs", "finished", "boost"] {
                 if p.get(k).is_some() {
                     g.insert(k.into(), json!(gb(&p, k)));
                 }

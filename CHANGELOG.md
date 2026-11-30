@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.13.0 — My PC and optimization
+- Settings > My PC: Arcade shows your processor, memory and graphics card and estimates how powerful your setup is.
+- Edit a game > "Optimize for performance": dedicated graphics card, high-performance power plan and high priority while you play. Everything is put back when the game closes. The gain depends on the PC and is often modest.
+- Game page > "Game settings": for Minecraft Java and Fortnite, Arcade reads the graphics settings and suggests Performance, Balanced or Quality for your PC. A backup of your settings is kept and a button restores it.
+
 ## 2.12.5 — Updates: you decide
 - At startup Arcade checks for a new version and asks Yes or No. Nothing installs without your consent.
 - If you answer No, it is not asked again at startup for that version. You can still run it from Settings > Check for updates.

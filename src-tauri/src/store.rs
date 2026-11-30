@@ -18,6 +18,7 @@ pub(crate) fn norm_game(v: &Value) -> Obj {
     g.insert("lastPlayed".into(), if lp > 0 { json!(lp) } else { Value::Null });
     g.insert("launches".into(), json!(gn(v, "launches")));
     g.insert("runAs".into(), json!(gb(v, "runAs")));
+    g.insert("boost".into(), json!(gb(v, "boost")));
     g.insert("finished".into(), json!(gb(v, "finished")));
     g.insert("addedAt".into(), json!(gn(v, "addedAt")));
     g

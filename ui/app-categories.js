@@ -237,6 +237,7 @@ function openGameModal(game, prefill = {}) {
     category: game?.category ?? '',
     args: game?.args ?? '',
     runAs: !!game?.runAs,
+    boost: !!game?.boost,
     cover: undefined // undefined = inchangé, null = retirer, string = nouveau fichier
   };
 
@@ -248,6 +249,10 @@ function openGameModal(game, prefill = {}) {
   const inAdmin = h('input', { type: 'checkbox' });
   inAdmin.checked = data.runAs;
   const adminRow = h('label', { class: 'setting inline' }, h('div', { class: 'setting-text' }, h('b', { text: 'Exécuter en administrateur' }), h('small', { text: 'Windows te demandera une autorisation à chaque lancement. Pour les .exe et .bat uniquement.' })), h('span', { class: 'switch' }, inAdmin, h('i')));
+
+  const inBoost = h('input', { type: 'checkbox' });
+  inBoost.checked = data.boost;
+  const boostRow = h('label', { class: 'setting inline' }, h('div', { class: 'setting-text' }, h('b', { text: 'Optimiser pour les performances' }), h('small', { text: 'Pendant la partie : carte graphique dédiée, plan d\'alimentation performances, priorité élevée. Tout est remis comme avant à la fermeture du jeu.' })), h('span', { class: 'switch' }, inBoost, h('i')));
 
   const prev = h('div', { class: 'cover-prev' });
   const paintPrev = () => {
@@ -288,7 +293,7 @@ function openGameModal(game, prefill = {}) {
     busy = true; save.disabled = true;
     try {
     if (editing) {
-      const patch = { name: inName.value, target, category: inCat.value, args: inArgs.value, runAs: inAdmin.checked };
+      const patch = { name: inName.value, target, category: inCat.value, args: inArgs.value, runAs: inAdmin.checked, boost: inBoost.checked };
       if (data.cover !== undefined) patch.cover = data.cover;
       await api.updateGame(game.id, patch);
       toast('Modifications enregistrées.', 'ok');
@@ -312,7 +317,8 @@ function openGameModal(game, prefill = {}) {
       mk('Catégorie', inCat.el),
       mk('Image de couverture', h('div', { class: 'cover-pick' }, prev, h('div', { class: 'row' }, pickCover, autoCover, clearCover)), 'Une couverture HD est cherchée automatiquement à l\'ajout. Sinon, une couverture colorée est générée.'),
       editing ? mk('Arguments de lancement', inArgs, 'Uniquement pour les fichiers .exe.') : null,
-      editing ? adminRow : null
+      editing ? adminRow : null,
+      editing ? boostRow : null
     ),
     h('div', { class: 'modal-foot' }, h('button', { class: 'btn ghost', text: 'Annuler', onClick: closeModal }), save)
   ));

@@ -1087,3 +1087,16 @@ body.tv #xmas .xm-tree { display: none; }
 /* « Reprendre » : chaque bulle s'adapte à la taille de son contenu au lieu de s'étirer sur toute la largeur */
 .rs-row { display: flex; flex-wrap: wrap; gap: 14px; }
 .rs-tile { flex: 0 1 auto; width: fit-content; min-width: min(100%, 230px); max-width: min(100%, 380px); }
+
+/* Mon PC, réglages des jeux */
+.pc-info { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.pc-row { display: flex; gap: 14px; align-items: baseline; }
+.pc-k { flex: 0 0 140px; color: var(--muted); font-size: 13px; }
+.pc-v { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.cfg-note { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.cfg-note.dim { margin: 12px 0 0; font-size: 13px; }
+.cfg-list { display: flex; flex-direction: column; margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.cfg-row { display: flex; justify-content: space-between; gap: 16px; padding: 9px 14px; font-size: 14px; border-bottom: 1px solid var(--line); }
+.cfg-row:last-child { border-bottom: 0; }
+.cfg-row.diff { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.cfg-v { font-weight: 600; white-space: nowrap; }

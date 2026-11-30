@@ -66,6 +66,8 @@
     logError: (msg) => call('logError', { msg: String(msg).slice(0, 300) }),
     setIcon: (png) => call('setIcon', { png }),
     perf: () => call('perf'),
+    pcInfo: () => call('pcInfo'),
+    gameCfg: (id, action, preset) => call('gameCfg', { id, action, preset }),
     checkLibrary: () => call('checkLibrary'),
     mergeGames: (keep, remove) => call('mergeGames', { keep, remove }),
     uninstall: (wipe) => call('uninstall', { wipe: !!wipe }),
